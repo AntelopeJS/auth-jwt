@@ -81,7 +81,24 @@ config: {
 | `signOptions`   | Default [`jsonwebtoken` sign options](https://github.com/auth0/node-jsonwebtoken#jwtsignpayload-secretorprivatekey-options-callback). The `expiresIn` and `notBefore` that `SignRaw` or `SignServerResponse` receive override them. |
 | `verifyOptions` | Default [`jsonwebtoken` verify options](https://github.com/auth0/node-jsonwebtoken#jwtverifytoken-secretorpublickey-options-callback). Options passed to `ValidateRaw` override them.                                               |
 
-The module refuses to start without a non-empty `secret` or both `signKey` and `verifyKey`, and throws `Invalid JWT config`. An empty string counts as not set. `ajs project modules add` writes `secret: "your-secret-key"`. Replace it before you deploy.
+The module refuses to start without a non-empty `secret` or both `signKey` and `verifyKey`, and throws `Invalid JWT config`. An empty string counts as not set. `ajs project modules add` writes `secret: "your-secret-key"`. Replace it before you deploy: production refuses it.
+
+### Production secrets
+
+Outside `ajs project dev`, that is under `ajs project start`, `ajs project run` and `ajs module test`, the module refuses to construct when anyone could forge its tokens:
+
+- `secret` is not set, is empty or holds only whitespace, and `signKey` and `verifyKey` are not both set.
+- `secret` is one of the published placeholders `dev`, `your-secret-key` or `change-me`, in any case.
+- `secret` is shorter than [RFC 7518 §3.2](https://www.rfc-editor.org/rfc/rfc7518#section-3.2) requires for the HMAC algorithm: 32 bytes for HS256, 48 for HS384, 64 for HS512. The module counts UTF-8 bytes, and takes the strongest HMAC algorithm among `signOptions.algorithm` (HS256 when unset) and `verifyOptions.algorithms`.
+- A `signKey` or `verifyKey` file holds no PEM or DER key, so `jsonwebtoken` would use its content as an HMAC secret, and that secret fails one of the checks above. An empty `verifyKey` file would otherwise accept tokens signed with an empty secret.
+
+The error names the setting and the fix, never the value:
+
+```text
+auth-jwt refuses to start in production: its `secret` is a placeholder value from the examples, so anyone could forge its tokens. Set `secret` in the auth-jwt module config, for example from JWT_SECRET through envOverrides, to a random value of at least 32 bytes, such as the output of `openssl rand -base64 48`, or point `signKey` and `verifyKey` at a PEM key pair. RFC 7518 §3.2 requires an HMAC key at least as long as the hash output: 32 bytes for HS256.
+```
+
+Generate a secret with `openssl rand -base64 48` and pass it through `JWT_SECRET`, or whichever variable your `envOverrides` maps to the secret. Under `ajs project dev` the module accepts the same secrets and logs the same text as a warning that starts with `auth-jwt would refuse to start in production`.
 
 ## Quick start
 

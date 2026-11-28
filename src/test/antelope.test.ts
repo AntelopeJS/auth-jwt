@@ -6,7 +6,7 @@ export default defineConfig({
   modules: {
     local: {
       source: { type: "local", path: "." },
-      config: { secret: "test-secret-key-for-jwt" },
+      config: { secret: "test-secret-key-for-jwt-of-at-least-32-bytes" },
     },
     api: {
       source: {
