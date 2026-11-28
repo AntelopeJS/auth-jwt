@@ -10,7 +10,7 @@ From the repository root, run the project in watch mode:
 pnpm dev
 ```
 
-`pnpm dev` runs `ajs project dev -w -p playground`. Set `JWT_SECRET` to replace the `dev` secret.
+`pnpm dev` runs `ajs project dev -w -p playground`. Set `JWT_SECRET` to replace the `dev` secret. The module accepts `dev` only in development: it logs a warning that production would refuse it, as the [production secrets](../README.md#production-secrets) section of the module README describes.
 
 ## What it checks
 
