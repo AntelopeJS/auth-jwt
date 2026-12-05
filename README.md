@@ -100,6 +100,10 @@ auth-jwt refuses to start in production: its `secret` is a placeholder value fro
 
 Generate a secret with `openssl rand -base64 48` and pass it through `JWT_SECRET`, or whichever variable your `envOverrides` maps to the secret. Under `ajs project dev` the module accepts the same secrets and logs the same text as a warning that starts with `auth-jwt would refuse to start in production`.
 
+### Upgrading to 1.2.0
+
+Breaking: outside `ajs project dev`, the module refuses to start with an empty, placeholder or short HMAC secret, or an empty or unparseable key file. Before you upgrade, set a strong secret, at least 32 bytes for HS256, 48 for HS384 and 64 for HS512, or point `signKey` and `verifyKey` at valid PEM or DER key files.
+
 ## Quick start
 
 In the module that serves the routes, add both interfaces.
