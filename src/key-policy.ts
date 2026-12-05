@@ -19,6 +19,12 @@ const PlaceholderSecrets: ReadonlySet<string> = new Set([
   "your-secret-key",
 ]);
 
+/**
+ * What opens a PEM block. A key file or secret that holds one but did not
+ * parse as a key is read as an HMAC secret, and a public key's text is public.
+ */
+const PemArmor = "-----begin";
+
 /** The config setting a key comes from. */
 type KeySetting = "secret" | "signKey" | "verifyKey";
 
@@ -72,6 +78,9 @@ function secretProblem(
   }
   if (PlaceholderSecrets.has(text)) {
     return "is a placeholder value from the examples";
+  }
+  if (text.includes(PemArmor)) {
+    return "is a PEM block that is not a valid key";
   }
   if (material.length < minimumBytes) {
     return `is ${material.length} bytes long`;

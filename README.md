@@ -90,7 +90,7 @@ Outside `ajs project dev`, that is under `ajs project start`, `ajs project run` 
 - `secret` is not set, is empty or holds only whitespace, and `signKey` and `verifyKey` are not both set.
 - `secret` is one of the published placeholders `dev`, `your-secret-key` or `change-me`, in any case.
 - `secret` is shorter than [RFC 7518 §3.2](https://www.rfc-editor.org/rfc/rfc7518#section-3.2) requires for the HMAC algorithm: 32 bytes for HS256, 48 for HS384, 64 for HS512. The module counts UTF-8 bytes, and takes the strongest HMAC algorithm among `signOptions.algorithm` (HS256 when unset) and `verifyOptions.algorithms`.
-- A `signKey` or `verifyKey` file holds no PEM or DER key, so `jsonwebtoken` would use its content as an HMAC secret, and that secret fails one of the checks above. An empty `verifyKey` file would otherwise accept tokens signed with an empty secret.
+- A `signKey` or `verifyKey` file holds no PEM or DER key, so `jsonwebtoken` would use its content as an HMAC secret, and that secret fails one of the checks above. An empty `verifyKey` file would otherwise accept tokens signed with an empty secret, and a PEM block that does not parse as a key, such as a truncated public key, would otherwise accept tokens signed with its public text.
 
 The error names the setting and the fix, never the value:
 

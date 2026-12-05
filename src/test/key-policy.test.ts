@@ -75,6 +75,14 @@ describe("createJWTHandler in production", () => {
     });
   }
 
+  it("refuses a secret that is a PEM block jsonwebtoken cannot parse", async () => {
+    const message = await refusal({
+      secret: `-----BEGIN PUBLIC KEY-----\n${secretOf(HS256_BYTES)}\n-----END PUBLIC KEY-----`,
+    });
+
+    assert.ok(message.includes("is a PEM block that is not a valid key"));
+  });
+
   it("refuses an HS256 secret shorter than 32 bytes", async () => {
     const message = await refusal({ secret: secretOf(HS256_BYTES - 1) });
 
@@ -132,52 +140,115 @@ describe("createJWTHandler in production", () => {
     assert.deepStrictEqual(await handler.verify(token), { userId: 1 });
     assert.deepStrictEqual(warnings, []);
   });
+});
 
-  describe("with key files", () => {
-    let folder: string;
-    let signKey: string;
-    let verifyKey: string;
-    let emptyKey: string;
+describe("createJWTHandler with key files in production", () => {
+  let folder: string;
+  let signKey: string;
+  let verifyKey: string;
+  let emptyKey: string;
+  const pair = generateKeyPairSync("rsa", { modulusLength: 2048 });
 
-    before(async () => {
-      folder = await mkdtemp(path.join(tmpdir(), "auth-jwt-keys-"));
-      const pair = generateKeyPairSync("rsa", { modulusLength: 2048 });
-      signKey = path.join(folder, "private.pem");
-      verifyKey = path.join(folder, "public.pem");
-      emptyKey = path.join(folder, "empty.pem");
-      await writeFile(
-        signKey,
-        pair.privateKey.export({ type: "pkcs8", format: "pem" }),
-      );
-      await writeFile(
-        verifyKey,
-        pair.publicKey.export({ type: "spki", format: "pem" }),
-      );
-      await writeFile(emptyKey, "");
-    });
+  before(async () => {
+    folder = await mkdtemp(path.join(tmpdir(), "auth-jwt-keys-"));
+    signKey = path.join(folder, "private.pem");
+    verifyKey = path.join(folder, "public.pem");
+    emptyKey = path.join(folder, "empty.pem");
+    await writeFile(
+      signKey,
+      pair.privateKey.export({ type: "pkcs8", format: "pem" }),
+    );
+    await writeFile(
+      verifyKey,
+      pair.publicKey.export({ type: "spki", format: "pem" }),
+    );
+    await writeFile(emptyKey, "");
+  });
 
-    after(async () => {
-      await rm(folder, { recursive: true, force: true });
-    });
+  after(async () => {
+    await rm(folder, { recursive: true, force: true });
+  });
 
-    it("accepts a PEM key pair", async () => {
-      const handler = await createJWTHandler(
-        { signKey, verifyKey, signOptions: { algorithm: "RS256" } },
-        options(true),
-      );
+  it("accepts a PEM key pair", async () => {
+    const handler = await createJWTHandler(
+      { signKey, verifyKey, signOptions: { algorithm: "RS256" } },
+      options(true),
+    );
 
-      assert.ok(await handler.sign({ userId: 1 }));
-    });
+    assert.ok(await handler.sign({ userId: 1 }));
+  });
 
-    it("refuses an empty verify key file, which would verify with an empty HMAC secret", async () => {
-      const message = await refusal({ signKey, verifyKey: emptyKey });
+  it("refuses an empty verify key file, which would verify with an empty HMAC secret", async () => {
+    const message = await refusal({ signKey, verifyKey: emptyKey });
 
-      assert.ok(
-        message.includes("`verifyKey` file holds no PEM or DER key"),
-        message,
-      );
-      assert.ok(message.includes("that secret is empty"), message);
-    });
+    assert.ok(
+      message.includes("`verifyKey` file holds no PEM or DER key"),
+      message,
+    );
+    assert.ok(message.includes("that secret is empty"), message);
+  });
+
+  it("refuses an empty sign key file, which would sign with an empty HMAC secret", async () => {
+    const message = await refusal({ signKey: emptyKey, verifyKey });
+
+    assert.ok(
+      message.includes("`signKey` file holds no PEM or DER key"),
+      message,
+    );
+    assert.ok(message.includes("that secret is empty"), message);
+  });
+
+  it("refuses a key file of only whitespace as empty", async () => {
+    const blank = path.join(folder, "blank.pem");
+    await writeFile(blank, " \n\t\n");
+
+    const message = await refusal({ signKey, verifyKey: blank });
+
+    assert.ok(message.includes("that secret is empty"), message);
+  });
+
+  it("refuses a key file that holds a placeholder", async () => {
+    const placeholder = path.join(folder, "placeholder.key");
+    await writeFile(placeholder, "your-secret-key\n");
+
+    const message = await refusal({ signKey: placeholder, verifyKey });
+
+    assert.ok(message.includes("is a placeholder value"), message);
+  });
+
+  it("refuses a key file shorter than the HMAC algorithm requires", async () => {
+    const short = path.join(folder, "short.key");
+    await writeFile(short, secretOf(HS256_BYTES - 1));
+
+    const message = await refusal({ signKey: short, verifyKey: short });
+
+    assert.ok(message.includes(`is ${HS256_BYTES - 1} bytes long`), message);
+  });
+
+  it("accepts a key file that holds a random HMAC secret", async () => {
+    const hmac = path.join(folder, "hmac.key");
+    await writeFile(hmac, randomBytes(HS256_BYTES));
+
+    const handler = await createJWTHandler(
+      { signKey: hmac, verifyKey: hmac },
+      options(true),
+    );
+
+    assert.ok(await handler.verify(await handler.sign("payload")));
+  });
+
+  it("refuses a public key file that is a PEM block jsonwebtoken cannot parse, whose public text would verify forged tokens", async () => {
+    const armored = pair.publicKey
+      .export({ type: "spki", format: "pem" })
+      .toString()
+      .replace(/(\n[^\n]*){2}-----END/, "\n-----END");
+    const corrupt = path.join(folder, "corrupt-public.pem");
+    await writeFile(corrupt, armored);
+
+    const message = await refusal({ signKey, verifyKey: corrupt });
+
+    assert.ok(message.includes("`verifyKey` file holds no PEM or DER key"));
+    assert.ok(message.includes("a PEM block that is not a valid key"));
   });
 });
 
