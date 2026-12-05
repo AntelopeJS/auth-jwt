@@ -1,14 +1,23 @@
 import { ImplementInterface } from "@antelopejs/interface-core";
+import { Logging } from "@antelopejs/interface-core/logging";
+import { GetRuntimeInfo } from "@antelopejs/interface-core/runtime";
 
-import { JWTHandler, type JWTHandlerConfig } from "./jwt";
+import {
+  createJWTHandler,
+  type JWTHandler,
+  type JWTHandlerConfig,
+} from "./jwt";
 
 const JWTHandlerNotInitializedError = "JWT handler is not initialized";
 
 let auth: JWTHandler | undefined;
 
 export async function construct(config: JWTHandlerConfig): Promise<void> {
-  auth = new JWTHandler(config);
-  await auth.loadKeys();
+  const { dev } = await GetRuntimeInfo();
+  auth = await createJWTHandler(config, {
+    production: !dev,
+    warn: (message) => Logging.Warn(message),
+  });
   void ImplementInterface(
     await import("@antelopejs/interface-auth"),
     await import("./implementations/auth"),

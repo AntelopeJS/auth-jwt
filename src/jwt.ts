@@ -20,6 +20,14 @@ import {
   verify,
 } from "jsonwebtoken";
 
+import {
+  describeUnsafeKey,
+  findUnsafeKey,
+  type HeldKey,
+  missingSecret,
+  type UnsafeKey,
+} from "./key-policy";
+
 const ForbiddenStatusCode = 403;
 const UnauthorizedStatusCode = 401;
 const UnauthorizedMessage = "Unauthorized";
@@ -193,6 +201,20 @@ export class JWTHandler {
     this.verifyOptions = resolvedConfig.verifyOptions;
   }
 
+  /**
+   * The first HMAC key this handler signs or verifies with that anyone could
+   * forge with, once {@link JWTHandler.loadKeys} has read the key files.
+   */
+  unsafeKey(): UnsafeKey | undefined {
+    const keys: HeldKey[] = this.keyFiles
+      ? [
+          { setting: "signKey", key: this.signKey },
+          { setting: "verifyKey", key: this.verifyKey },
+        ]
+      : [{ setting: "secret", key: this.verifyKey }];
+    return findUnsafeKey(keys, this.signOptions, this.verifyOptions);
+  }
+
   async loadKeys(): Promise<void> {
     if (!this.keyFiles) {
       return;
@@ -266,4 +288,54 @@ export class JWTHandler {
       );
     });
   }
+}
+
+/** How {@link createJWTHandler} treats a key anyone could forge with. */
+export interface KeyPolicyOptions {
+  /** Refuse the key instead of warning about it. */
+  production: boolean;
+  /** Receives the development warning. */
+  warn: (message: string) => void;
+}
+
+/**
+ * Builds the handler and reads its key files. In production it refuses an
+ * empty or missing secret, a published placeholder such as `"dev"`, and an
+ * HMAC key shorter than RFC 7518 §3.2 requires; in development it warns.
+ *
+ * @throws When the config has no key material, or in production when a key is unsafe
+ */
+export async function createJWTHandler(
+  config: JWTHandlerConfig,
+  options: KeyPolicyOptions,
+): Promise<JWTHandler> {
+  if (
+    options.production &&
+    !hasSecret(config) &&
+    !hasSignAndVerifyKeys(config)
+  ) {
+    throw new Error(
+      productionRefusal(
+        missingSecret(config.signOptions ?? {}, config.verifyOptions ?? {}),
+      ),
+    );
+  }
+
+  const handler = new JWTHandler(config);
+  await handler.loadKeys();
+  const unsafe = handler.unsafeKey();
+  if (!unsafe) {
+    return handler;
+  }
+  if (options.production) {
+    throw new Error(productionRefusal(unsafe));
+  }
+  options.warn(
+    `auth-jwt would refuse to start in production: ${describeUnsafeKey(unsafe)}`,
+  );
+  return handler;
+}
+
+function productionRefusal(unsafe: UnsafeKey): string {
+  return `auth-jwt refuses to start in production: ${describeUnsafeKey(unsafe)}`;
 }
