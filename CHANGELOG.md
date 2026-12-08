@@ -1,5 +1,67 @@
 # Changelog
 
+## v1.2.0
+
+[compare changes](https://github.com/AntelopeJS/auth-jwt/compare/v1.1.3...v1.2.0)
+
+### 🚀 Enhancements
+
+- Refuse weak key material at startup in production ([#123](https://github.com/AntelopeJS/auth-jwt/pull/123))
+
+### 🩹 Fixes
+
+- **jwt:** Refuse weak key material at startup ([#122](https://github.com/AntelopeJS/auth-jwt/pull/122))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#93](https://github.com/AntelopeJS/auth-jwt/pull/93))
+- **deps:** Update the AntelopeJS module locks ([#95](https://github.com/AntelopeJS/auth-jwt/pull/95))
+- Adopt tooling-configs 0.10.7 and pnpm 10.34.9 with a 24 hour release age ([#96](https://github.com/AntelopeJS/auth-jwt/pull/96))
+- **ci:** Adopt tooling-configs 0.10.12 and run its sync ([#99](https://github.com/AntelopeJS/auth-jwt/pull/99))
+- **deps:** Update the AntelopeJS module locks ([#102](https://github.com/AntelopeJS/auth-jwt/pull/102))
+- **deps:** Move to tooling-configs 0.10.14 and run its sync ([#103](https://github.com/AntelopeJS/auth-jwt/pull/103))
+- **deps:** Move to tooling-configs 0.10.15 and run its sync ([#104](https://github.com/AntelopeJS/auth-jwt/pull/104))
+- **deps:** Update the AntelopeJS module locks ([#108](https://github.com/AntelopeJS/auth-jwt/pull/108))
+- **deps:** Update the AntelopeJS module locks ([#111](https://github.com/AntelopeJS/auth-jwt/pull/111))
+- **deps:** Update @antelopejs/tooling-configs to ^0.10.18 ([#112](https://github.com/AntelopeJS/auth-jwt/pull/112))
+- **deps:** Update the AntelopeJS module locks ([#115](https://github.com/AntelopeJS/auth-jwt/pull/115))
+- **deps:** Update the AntelopeJS module locks ([#119](https://github.com/AntelopeJS/auth-jwt/pull/119))
+- **deps:** Update the AntelopeJS module locks ([#121](https://github.com/AntelopeJS/auth-jwt/pull/121))
+- **deps:** Update the AntelopeJS module locks ([#124](https://github.com/AntelopeJS/auth-jwt/pull/124))
+- **deps:** Update the AntelopeJS module locks ([#125](https://github.com/AntelopeJS/auth-jwt/pull/125))
+- **deps:** Update the AntelopeJS module locks ([#126](https://github.com/AntelopeJS/auth-jwt/pull/126))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/api to v1.7.9 ([#97](https://github.com/AntelopeJS/auth-jwt/pull/97))
+- **deps:** Update dependency oxlint-tsgolint to v7.0.2008 ([#98](https://github.com/AntelopeJS/auth-jwt/pull/98))
+- **deps:** Update antelopejs packages ([#100](https://github.com/AntelopeJS/auth-jwt/pull/100))
+- **deps:** Update antelopejs tooling configs ([#101](https://github.com/AntelopeJS/auth-jwt/pull/101))
+- **deps:** Update dependency @antelopejs/core to v1.24.12 ([#106](https://github.com/AntelopeJS/auth-jwt/pull/106))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.16 ([#107](https://github.com/AntelopeJS/auth-jwt/pull/107))
+- **deps:** Update dependency @antelopejs/core to ~1.25.0 ([#110](https://github.com/AntelopeJS/auth-jwt/pull/110))
+- **deps:** Update dependency @types/chai to v5 ([#114](https://github.com/AntelopeJS/auth-jwt/pull/114))
+- **deps:** Update dependency @antelopejs/api to v1.7.11 ([#113](https://github.com/AntelopeJS/auth-jwt/pull/113))
+- **deps:** Update antelopejs packages ([#116](https://github.com/AntelopeJS/auth-jwt/pull/116))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.10.19 ([#117](https://github.com/AntelopeJS/auth-jwt/pull/117))
+- **deps:** Update antelopejs packages ([#118](https://github.com/AntelopeJS/auth-jwt/pull/118))
+- **deps:** Update antelopejs tooling configs ([#120](https://github.com/AntelopeJS/auth-jwt/pull/120))
+
+### 🤖 CI
+
+- Roll out trunk CI with tooling-configs 0.8.9 ([#89](https://github.com/AntelopeJS/auth-jwt/pull/89))
+- Re-sync the AntelopeJS pack for the release app ([#91](https://github.com/AntelopeJS/auth-jwt/pull/91))
+- Adopt the shared module lock refresh and checks ([#92](https://github.com/AntelopeJS/auth-jwt/pull/92))
+- Stop forwarding the retired RELEASE_GITHUB_TOKEN ([#94](https://github.com/AntelopeJS/auth-jwt/pull/94))
+
+#### ⚠️ Breaking Changes
+
+- Refuse weak key material at startup in production ([#123](https://github.com/AntelopeJS/auth-jwt/pull/123))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v1.1.3
 
 [compare changes](https://github.com/AntelopeJS/auth-jwt/compare/v1.1.2...v1.1.3)
