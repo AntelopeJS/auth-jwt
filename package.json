@@ -45,7 +45,8 @@
     "sync:check": "antelopejs-sync --check",
     "typecheck": "tsc --noEmit && tsc --noEmit -p ./playground/tsconfig.config.json",
     "suppressions": "antelopejs-suppressions",
-    "suppressions:update": "antelopejs-suppressions --update"
+    "suppressions:update": "antelopejs-suppressions --update",
+    "ci:gates": "npx -y --loglevel=error github:AntelopeJS/.github#v2 docs skills extra module-locks secrets"
   },
   "dependencies": {
     "@antelopejs/interface-api": "~0.3.0",
@@ -56,7 +57,7 @@
   },
   "devDependencies": {
     "@antelopejs/core": "~1.25.0",
-    "@antelopejs/tooling-configs": "~0.10.18",
+    "@antelopejs/tooling-configs": "~0.11.0",
     "@types/chai": "^5.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/mocha": "^10.0.10",
