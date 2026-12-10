@@ -29,7 +29,7 @@ importers:
         version: 1.25.5(mocha@12.0.3)
       '@antelopejs/tooling-configs':
         specifier: ~0.11.0
-        version: 0.11.2(eslint-plugin-perfectionist@5.11.0(eslint@10.10.0(jiti@2.7.0))(typescript@5.9.3))(knip@6.34.0)(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2008))
+        version: 0.11.3(eslint-plugin-perfectionist@5.11.0(eslint@10.10.0(jiti@2.7.0))(typescript@5.9.3))(knip@6.34.0)(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2008))
       '@types/chai':
         specifier: ^5.0.0
         version: 5.2.3
@@ -124,8 +124,8 @@ packages:
   '@antelopejs/interface-core@0.5.4':
     resolution: {integrity: sha512-5IzF8eGvXugI5KNHj2q+ux3J5AE09Sagul4Sl1k2FFRlfm7WSRE1uzmjL8CT2cqJvWExqW6SGX17InOddI/t/g==}
 
-  '@antelopejs/tooling-configs@0.11.2':
-    resolution: {integrity: sha512-QR60ZQnFtF7nmqZQPVLy36aHO41pLvwQgKtR9iKlmt9aYAiOlC0EeRkiSbQDFsK93h84NORlQPekPeAryJGIIA==}
+  '@antelopejs/tooling-configs@0.11.3':
+    resolution: {integrity: sha512-5ri2Uv9wDC2967paogeRbZ8miI3+d68KDg98EWJxdrDONmtO6TpdU+Z4ecfyDEkRz0GjTCudjOlpe1k6jin5lg==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -2538,7 +2538,7 @@ snapshots:
     dependencies:
       reflect-metadata: 0.2.2
 
-  '@antelopejs/tooling-configs@0.11.2(eslint-plugin-perfectionist@5.11.0(eslint@10.10.0(jiti@2.7.0))(typescript@5.9.3))(knip@6.34.0)(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2008))':
+  '@antelopejs/tooling-configs@0.11.3(eslint-plugin-perfectionist@5.11.0(eslint@10.10.0(jiti@2.7.0))(typescript@5.9.3))(knip@6.34.0)(oxfmt@0.81.0)(oxlint@1.96.0(oxlint-tsgolint@7.0.2008))':
     dependencies:
       '@oxlint/plugins': 1.96.0
       dts-bundle-generator: 9.5.1
