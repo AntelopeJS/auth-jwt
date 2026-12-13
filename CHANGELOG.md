@@ -1,5 +1,38 @@
 # Changelog
 
+## v1.3.0
+
+[compare changes](https://github.com/AntelopeJS/auth-jwt/compare/v1.2.0...v1.3.0)
+
+### 🩹 Fixes
+
+- **deps:** Depend on the stable @antelopejs/api
+
+### 📖 Documentation
+
+- Select the 1.2.0 release in the README version range ([#130](https://github.com/AntelopeJS/auth-jwt/pull/130))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#131](https://github.com/AntelopeJS/auth-jwt/pull/131))
+- **deps:** Update the AntelopeJS module locks ([#133](https://github.com/AntelopeJS/auth-jwt/pull/133))
+- **deps:** Update the AntelopeJS module locks ([#134](https://github.com/AntelopeJS/auth-jwt/pull/134))
+- **deps:** Update the AntelopeJS module locks ([#135](https://github.com/AntelopeJS/auth-jwt/pull/135))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to ~0.11.0 ([#128](https://github.com/AntelopeJS/auth-jwt/pull/128))
+- **deps:** Update antelopejs packages ([#127](https://github.com/AntelopeJS/auth-jwt/pull/127))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.2 ([#132](https://github.com/AntelopeJS/auth-jwt/pull/132))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.7 ([#136](https://github.com/AntelopeJS/auth-jwt/pull/136))
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.8 ([#138](https://github.com/AntelopeJS/auth-jwt/pull/138))
+- **deps:** Dms, dms-frontend and api ready to release together on… ([#140](https://github.com/AntelopeJS/auth-jwt/pull/140))
+- **deps:** Dms, dms-frontend and api ready to release together on… ([#142](https://github.com/AntelopeJS/auth-jwt/pull/142))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v1.2.0
 
 [compare changes](https://github.com/AntelopeJS/auth-jwt/compare/v1.1.3...v1.2.0)
