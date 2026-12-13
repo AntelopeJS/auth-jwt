@@ -12,7 +12,7 @@ export default defineConfig({
       source: {
         type: "package",
         package: "@antelopejs/api",
-        version: "1.7.13",
+        version: "1.7.14-next.210.g2631300",
       },
       config: {
         publicBaseUrl: "http://127.0.0.1:5010",
