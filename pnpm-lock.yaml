@@ -12,8 +12,8 @@ importers:
         specifier: ~0.4.0
         version: 0.4.0(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-auth':
-        specifier: 0.2.3-next.123.g7b9a01a
-        version: 0.2.3-next.123.g7b9a01a(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)
+        specifier: ~0.3.0
+        version: 0.3.0(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-core':
         specifier: ~0.5.1
         version: 0.5.4
@@ -82,8 +82,8 @@ importers:
         specifier: ~0.4.0
         version: 0.4.0(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-auth':
-        specifier: 0.2.3-next.123.g7b9a01a
-        version: 0.2.3-next.123.g7b9a01a(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)
+        specifier: ~0.3.0
+        version: 0.3.0(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-core':
         specifier: ~0.5.1
         version: 0.5.4
@@ -115,8 +115,8 @@ packages:
     peerDependencies:
       '@antelopejs/interface-core': ~0.5.1
 
-  '@antelopejs/interface-auth@0.2.3-next.123.g7b9a01a':
-    resolution: {integrity: sha512-oJVq0FUwC2HUTlLWFu0f0ITbvR3ckf77dhPhvuBikoi66ToQ0FGGgK2IguPb4tD+0QsxO/zDSMVVb06xitx+ag==}
+  '@antelopejs/interface-auth@0.3.0':
+    resolution: {integrity: sha512-69Tl/CGTOsZW4YAgxGsyG1iSHqVk7UAXUrnION1FZLHf+CrXjqD9oBHwXyaYsQ/ccJ2MMtcrSP4H70+GPHOPDw==}
     peerDependencies:
       '@antelopejs/interface-api': ~0.4.0
       '@antelopejs/interface-core': ~0.5.0
@@ -2522,7 +2522,7 @@ snapshots:
     dependencies:
       '@antelopejs/interface-core': 0.5.4
 
-  '@antelopejs/interface-auth@0.2.3-next.123.g7b9a01a(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)':
+  '@antelopejs/interface-auth@0.3.0(@antelopejs/interface-api@0.4.0(@antelopejs/interface-core@0.5.4))(@antelopejs/interface-core@0.5.4)':
     dependencies:
       '@antelopejs/interface-api': 0.4.0(@antelopejs/interface-core@0.5.4)
       '@antelopejs/interface-core': 0.5.4
