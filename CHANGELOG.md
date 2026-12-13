@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.3.1
+
+[compare changes](https://github.com/AntelopeJS/auth-jwt/compare/v1.3.0...v1.3.1)
+
+### 🩹 Fixes
+
+- **deps:** Update @antelopejs/core to ~1.26.0 ([#143](https://github.com/AntelopeJS/auth-jwt/pull/143))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v1.3.0
 
 [compare changes](https://github.com/AntelopeJS/auth-jwt/compare/v1.2.0...v1.3.0)
