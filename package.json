@@ -50,7 +50,7 @@
   },
   "dependencies": {
     "@antelopejs/interface-api": "~0.4.0",
-    "@antelopejs/interface-auth": "0.2.3-next.123.g7b9a01a",
+    "@antelopejs/interface-auth": "~0.3.0",
     "@antelopejs/interface-core": "~0.5.1",
     "chai": "^4.5.0",
     "jsonwebtoken": "^9.0.3"
