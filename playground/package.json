@@ -16,6 +16,9 @@
     "prettier": "^2.6.1",
     "typescript": "^5.8.3"
   },
+  "engines": {
+    "node": ">=24"
+  },
   "antelopeJs": {
     "baseUrl": "dist",
     "paths": {
