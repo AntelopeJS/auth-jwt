@@ -89,6 +89,26 @@ function hasNullPayload(token: string): boolean {
   }
 }
 
+function isPlainObject(data: AuthPayload): data is JsonObject {
+  return (
+    data instanceof Object && Object.getPrototypeOf(data) === Object.prototype
+  );
+}
+
+/**
+ * The interface accepts a claim set to `undefined`, which the serialized token
+ * drops. jsonwebtoken refuses such an `exp`, `iat` or `nbf`, so it is left out
+ * before signing.
+ */
+function withoutUnsetClaims(data: AuthPayload): AuthPayload {
+  if (!isPlainObject(data) || !Object.values(data).includes(undefined)) {
+    return data;
+  }
+  return Object.fromEntries(
+    Object.entries(data).filter(([, value]) => value !== undefined),
+  );
+}
+
 interface ResolvedJWTHandlerConfig {
   loadFromDisk: boolean;
   signKey: string;
@@ -274,7 +294,7 @@ export class JWTHandler {
   sign(data: AuthPayload, options?: SignOptions): Promise<string> {
     return new Promise((resolve, reject) => {
       sign(
-        data,
+        withoutUnsetClaims(data),
         this.signKey,
         mergeSignOptions(this.signOptions, options),
         (error, token) => {
