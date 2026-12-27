@@ -54,10 +54,16 @@ export async function start(): Promise<void> {
         "❌ Invalid token test failed - should have thrown an error",
       );
     } catch (error: any) {
-      Logging.Debug("✅ Invalid token correctly rejected:", error.message);
+      Logging.Debug(
+        "✅ Invalid token correctly rejected:",
+        error.getBody?.() ?? error.message,
+      );
     }
   } catch (error: any) {
-    Logging.Debug("❌ Test failed with error:", error.message);
+    Logging.Debug(
+      "❌ Test failed with error:",
+      error.getBody?.() ?? error.message,
+    );
   }
 }
 

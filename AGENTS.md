@@ -5,7 +5,8 @@ The AntelopeJS module that implements `@antelopejs/interface-auth` with `jsonweb
 ## Layout
 
 - `src/index.ts` holds the module lifecycle (`construct`, `destroy`, `start`, `stop`) and registers the implementation.
-- `src/jwt.ts` holds `JWTHandler`: key loading, signing, verification, and the cookie header.
+- `src/jwt.ts` holds `JWTHandler`: key loading, signing, and verification.
+- `src/key-policy.ts` decides which HMAC keys anyone could forge with.
 - `src/implementations/auth/index.ts` implements the interface-auth contract on top of `JWTHandler`.
 - `playground/` is a separate workspace package for manual runs with `pnpm dev`.
 
@@ -18,7 +19,7 @@ The AntelopeJS module that implements `@antelopejs/interface-auth` with `jsonweb
 
 - `pnpm test` builds `dist`, then runs `ajs module test`. `src/test/antelope.test.ts` (`antelopeJs.test` in `package.json`) describes the test project: this module with a test secret, plus `@antelopejs/api` from npm at a pinned version on `127.0.0.1:5010`, so that port must be free.
 - `antelope-lock/` records the lockfile `@antelopejs/api` installed with, and `ajs module test` installs from it, so every run tests the same dependencies. Commit what `pnpm test` records there. When you change the pinned version, refresh it with `rm -rf antelope-lock && pnpm run test`.
-- The test suites are not in this repository. They ship compiled in `@antelopejs/interface-auth` (`dist/tests`) and `require("chai")` from this module's `node_modules`, so `chai` stays in `package.json` although no source file imports it.
+- `pnpm test` runs the suites in `src/test/` and the contract suites of `@antelopejs/interface-auth`. The contract suites ship compiled in that package (`dist/tests`) and `require("chai")` from this module's `node_modules`, so `chai` stays in `package.json` although no source file imports it.
 - `pnpm run checks` does not build or run the playground. Run it with `pnpm dev`.
 
 <!-- antelopejs-guardrails:start -->
