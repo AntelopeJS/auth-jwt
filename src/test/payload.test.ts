@@ -74,6 +74,15 @@ describe("JWTHandler.verify payloads", () => {
     await assert.rejects(handler.verify(token), assertForbidden());
   });
 
+  it("signs a payload whose time claims are undefined", async () => {
+    const token = await handler.sign(
+      { userId: 1, exp: undefined, iat: undefined, nbf: undefined },
+      { noTimestamp: true },
+    );
+
+    assert.deepStrictEqual(await handler.verify(token), { userId: 1 });
+  });
+
   it("answers 403 for a token signed with another secret", async () => {
     const token = await new JWTHandler({ secret: "other-secret" }).sign({
       userId: 1,
