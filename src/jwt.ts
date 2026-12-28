@@ -33,6 +33,7 @@ const UnauthorizedStatusCode = 401;
 const UnauthorizedMessage = "Unauthorized";
 const ForbiddenMessagePrefix = "Forbidden";
 const JWTSignFailureMessage = "Unable to sign JWT";
+const EmptyPayloadMessage = `${JWTSignFailureMessage}: the payload is empty`;
 const NotJsonObjectMessage = `${ForbiddenMessagePrefix} (the payload is not a JSON object)`;
 
 export interface JWTHandlerConfig {
@@ -292,6 +293,10 @@ export class JWTHandler {
   }
 
   sign(data: AuthPayload, options?: SignOptions): Promise<string> {
+    if (data === "" || (Buffer.isBuffer(data) && data.length === 0)) {
+      return Promise.reject(new Error(EmptyPayloadMessage));
+    }
+
     return new Promise((resolve, reject) => {
       sign(
         withoutUnsetClaims(data),

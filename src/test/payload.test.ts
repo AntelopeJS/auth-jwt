@@ -83,6 +83,12 @@ describe("JWTHandler.verify payloads", () => {
     assert.deepStrictEqual(await handler.verify(token), { userId: 1 });
   });
 
+  it("rejects an empty payload, whose token would not verify", async () => {
+    for (const payload of ["", Buffer.alloc(0)]) {
+      await assert.rejects(handler.sign(payload), /the payload is empty/);
+    }
+  });
+
   it("answers 403 for a token signed with another secret", async () => {
     const token = await new JWTHandler({ secret: "other-secret" }).sign({
       userId: 1,
