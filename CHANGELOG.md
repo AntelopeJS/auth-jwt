@@ -1,5 +1,49 @@
 # Changelog
 
+## v1.4.0
+
+[compare changes](https://github.com/AntelopeJS/auth-jwt/compare/v1.3.1...v1.4.0)
+
+### 🩹 Fixes
+
+- **jwt:** Sign a payload whose exp, iat or nbf is undefined ([#161](https://github.com/AntelopeJS/auth-jwt/pull/161))
+- **jwt:** Reject an empty payload and publish the TSDoc ([#165](https://github.com/AntelopeJS/auth-jwt/pull/165))
+- **deps:** Move to interface-api 0.5 and interface-auth 0.4 ([#167](https://github.com/AntelopeJS/auth-jwt/pull/167))
+
+### 📖 Documentation
+
+- Correct the contributor docs and the playground's rejection log ([#162](https://github.com/AntelopeJS/auth-jwt/pull/162))
+
+### 📦 Build
+
+- **deps:** Update the AntelopeJS module locks ([#144](https://github.com/AntelopeJS/auth-jwt/pull/144))
+- **deps:** Update the AntelopeJS module locks ([#145](https://github.com/AntelopeJS/auth-jwt/pull/145))
+- **deps:** Update the AntelopeJS module locks ([#146](https://github.com/AntelopeJS/auth-jwt/pull/146))
+- **deps:** Update the AntelopeJS module locks ([#147](https://github.com/AntelopeJS/auth-jwt/pull/147))
+- **deps:** Update the AntelopeJS module locks ([#148](https://github.com/AntelopeJS/auth-jwt/pull/148))
+- **deps:** Update the AntelopeJS module locks ([#149](https://github.com/AntelopeJS/auth-jwt/pull/149))
+- **deps:** Update the AntelopeJS module locks ([#150](https://github.com/AntelopeJS/auth-jwt/pull/150))
+- **deps:** Update the AntelopeJS module locks ([#151](https://github.com/AntelopeJS/auth-jwt/pull/151))
+- **deps:** Update the AntelopeJS module locks ([#153](https://github.com/AntelopeJS/auth-jwt/pull/153))
+- **deps:** Update the AntelopeJS module locks ([#154](https://github.com/AntelopeJS/auth-jwt/pull/154))
+- **deps:** Update the AntelopeJS module locks ([#155](https://github.com/AntelopeJS/auth-jwt/pull/155))
+- **deps:** Update the AntelopeJS module locks ([#156](https://github.com/AntelopeJS/auth-jwt/pull/156))
+- **deps:** Update the AntelopeJS module locks ([#158](https://github.com/AntelopeJS/auth-jwt/pull/158))
+- **deps:** Update the AntelopeJS module locks ([#160](https://github.com/AntelopeJS/auth-jwt/pull/160))
+- **deps:** Update the AntelopeJS module locks ([#166](https://github.com/AntelopeJS/auth-jwt/pull/166))
+
+### 🏡 Chore
+
+- **deps:** Update dependency @antelopejs/tooling-configs to v0.11.12 ([#152](https://github.com/AntelopeJS/auth-jwt/pull/152))
+- **deps:** Update antelopejs packages ([#157](https://github.com/AntelopeJS/auth-jwt/pull/157))
+- **deps:** Update antelopejs packages ([#159](https://github.com/AntelopeJS/auth-jwt/pull/159))
+- **deps:** Update pnpm to v10.34.10 ([#164](https://github.com/AntelopeJS/auth-jwt/pull/164))
+- **deps:** Update dependency @antelopejs/interface-api to v0.4.2 ([#163](https://github.com/AntelopeJS/auth-jwt/pull/163))
+
+### ❤️ Contributors
+
+- Antony Rizzitelli
+
 ## v1.3.1
 
 [compare changes](https://github.com/AntelopeJS/auth-jwt/compare/v1.3.0...v1.3.1)
