@@ -1,4 +1,6 @@
 import assert from "node:assert";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { JWTHandler, type JWTHandlerConfig } from "../jwt";
 
 const INVALID_CONFIG = /^Error: Invalid JWT config$/;
@@ -24,5 +26,16 @@ describe("JWTHandler config", () => {
     });
 
     await assert.rejects(handler.loadKeys(), { code: "ENOENT" });
+  });
+});
+
+describe("published type declarations", () => {
+  it("keep the TSDoc that editors show", async () => {
+    const declarations = await readFile(
+      path.join(__dirname, "../jwt.d.ts"),
+      "utf8",
+    );
+
+    assert.match(declarations, /Builds the handler and reads its key files/);
   });
 });
