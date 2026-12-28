@@ -81,14 +81,16 @@ config: {
 | `signOptions`   | Default [`jsonwebtoken` sign options](https://github.com/auth0/node-jsonwebtoken#jwtsignpayload-secretorprivatekey-options-callback). The `expiresIn` and `notBefore` that `SignRaw` or `SignServerResponse` receive override them. |
 | `verifyOptions` | Default [`jsonwebtoken` verify options](https://github.com/auth0/node-jsonwebtoken#jwtverifytoken-secretorpublickey-options-callback). Options passed to `ValidateRaw` override them.                                               |
 
-The module refuses to start without a non-empty `secret` or both `signKey` and `verifyKey`, and throws `Invalid JWT config`. An empty string counts as not set. `ajs project modules add` writes `secret: "your-secret-key"`. Replace it before you deploy: production refuses it.
+A key file holds PEM or DER. The module also refuses to start, in development too, when `signKey` holds a private key and `verifyKey` holds no PEM or DER public key, such as an SSH one-line or JWK public key. Convert an SSH public key with `ssh-keygen -e -m PKCS8 -f id.pub`.
+
+The module refuses to start without a non-empty `secret` or both `signKey` and `verifyKey`, and throws `Invalid JWT config`. An empty string counts as not set, and so does `your-secret-key`, which earlier versions of `ajs project modules add` wrote into projects. `ajs project modules add` writes no secret: set one before you start the project.
 
 ### Production secrets
 
-Outside `ajs project dev`, that is under `ajs project start`, `ajs project run` and `ajs module test`, the module refuses to construct when anyone could forge its tokens:
+Outside `ajs project dev` and its alias `ajs project run`, that is under `ajs project start` and `ajs module test`, the module refuses to construct when anyone could forge its tokens:
 
 - `secret` is not set, is empty or holds only whitespace, and `signKey` and `verifyKey` are not both set.
-- `secret` is one of the published placeholders `dev`, `your-secret-key` or `change-me`, in any case.
+- `secret` is one of the published placeholders `dev`, `your-secret-key` or `change-me`, in any case. The exact string `your-secret-key` is also refused in development.
 - `secret` is shorter than [RFC 7518 §3.2](https://www.rfc-editor.org/rfc/rfc7518#section-3.2) requires for the HMAC algorithm: 32 bytes for HS256, 48 for HS384, 64 for HS512. The module counts UTF-8 bytes, and takes the strongest HMAC algorithm among `signOptions.algorithm` (HS256 when unset) and `verifyOptions.algorithms`.
 - A `signKey` or `verifyKey` file holds no PEM or DER key, so `jsonwebtoken` would use its content as an HMAC secret, and that secret fails one of the checks above. An empty `verifyKey` file would otherwise accept tokens signed with an empty secret, and a PEM block that does not parse as a key, such as a truncated public key, would otherwise accept tokens signed with its public text.
 
@@ -98,7 +100,11 @@ The error names the setting and the fix, never the value:
 auth-jwt refuses to start in production: its `secret` is a placeholder value from the examples, so anyone could forge its tokens. Set `secret` in the auth-jwt module config, for example from JWT_SECRET through envOverrides, to a random value of at least 32 bytes, such as the output of `openssl rand -base64 48`, or point `signKey` and `verifyKey` at a PEM key pair. RFC 7518 §3.2 requires an HMAC key at least as long as the hash output: 32 bytes for HS256.
 ```
 
-Generate a secret with `openssl rand -base64 48` and pass it through `JWT_SECRET`, or whichever variable your `envOverrides` maps to the secret. Under `ajs project dev` the module accepts the same secrets and logs the same text as a warning that starts with `auth-jwt would refuse to start in production`.
+Generate a secret with `openssl rand -base64 48` and pass it through `JWT_SECRET`, or whichever variable your `envOverrides` maps to the secret. Under `ajs project dev` and `ajs project run` the module accepts the same secrets, except `your-secret-key`, and logs the same text as a warning that starts with `auth-jwt would refuse to start in production`.
+
+### Upgrading from the `your-secret-key` default
+
+Breaking: a project whose `secret` is `your-secret-key` no longer starts in development either, and the module refuses the tokens signed with it. Set a secret of your own. Anyone could sign those tokens, so treat them as untrusted.
 
 ### Upgrading to 1.2.0
 
@@ -153,6 +159,10 @@ export class SessionController extends Controller("/session") {
 
 `GET /session/me` reads the token from the `x-antelopejs-auth` header, or from the `ANTELOPEJS_AUTH` cookie when the header is absent. It answers `401` when the token is missing. It answers `403` when the token is invalid or expired, or when its payload is neither a string nor a JSON object, such as an array or a number.
 
+A `maxAge` of `0` refuses every token older than the `clockTolerance`. A `maxAge` of `NaN` or `""`, as an unset environment variable can give, refuses every token.
+
+A signed string or `Buffer` verifies as that text, even when it looks like JSON. Its token carries the header `cty: "text/plain"`. A text holds no claims, so verification refuses it when `audience`, `issuer`, `subject`, `jwtid`, `nonce` or `maxAge` is set.
+
 ## Documentation
 
 - [Auth](https://interfaces.antelopejs.com/docs/auth/introduction) documents the `@antelopejs/interface-auth` contract that this module implements.
@@ -164,9 +174,9 @@ export class SessionController extends Controller("/session") {
 
 | Package                      | Supported | Tested with |
 | ---------------------------- | --------- | ----------- |
-| `@antelopejs/interface-api`  | `~0.4.0`  | `0.4.2`     |
-| `@antelopejs/interface-auth` | `~0.3.0`  | `0.3.0`     |
-| `@antelopejs/interface-core` | `~0.5.1`  | `0.5.6`     |
+| `@antelopejs/interface-api`  | `~0.5.0`  | `0.5.0`     |
+| `@antelopejs/interface-auth` | `~0.4.0`  | `0.4.0`     |
+| `@antelopejs/interface-core` | `~0.5.1`  | `0.5.7`     |
 
 <!-- antelopejs-docs-compat:end -->
 

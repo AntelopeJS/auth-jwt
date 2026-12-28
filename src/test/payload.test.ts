@@ -1,6 +1,7 @@
 import assert from "node:assert";
 import { createHmac } from "node:crypto";
 import { HTTPResult } from "@antelopejs/interface-api";
+import type { VerifyOptions } from "jsonwebtoken";
 import { JWTHandler } from "../jwt";
 
 const SECRET = "test-secret-key-for-jwt";
@@ -42,6 +43,72 @@ describe("JWTHandler.verify payloads", () => {
       userId: 123,
       role: "admin",
     });
+  });
+
+  it("keeps the configured maxAge when a call passes it as undefined", async () => {
+    const aged = new JWTHandler({
+      secret: SECRET,
+      verifyOptions: { maxAge: 10 },
+    });
+    const token = await aged.sign({ iat: Math.floor(Date.now() / 1000) - 60 });
+    const call = Object.assign<VerifyOptions, object>(
+      {},
+      { maxAge: undefined },
+    );
+
+    await assert.rejects(
+      aged.verify(token, call),
+      assertForbidden("Forbidden (maxAge exceeded)"),
+    );
+  });
+
+  it("resolves a signed text that looks like JSON as that text", async () => {
+    const texts = ['{"role":"admin"}', "[1,2]", "null", '"abc"', '{"exp":1}'];
+
+    for (const text of texts) {
+      assert.strictEqual(await handler.verify(await handler.sign(text)), text);
+      const bytes = await handler.sign(Buffer.from(text));
+      assert.strictEqual(await handler.verify(bytes), text);
+    }
+  });
+
+  it("does not check the audience against the content of a signed text", async () => {
+    const token = await handler.sign('{"aud":"admin"}');
+
+    await assert.rejects(
+      handler.verify(token, { audience: "admin" }),
+      assertForbidden("Forbidden (a text payload holds no claims)"),
+    );
+  });
+
+  it("reads the claims of a token whose header has no typ", async () => {
+    const input = `${base64Url('{"alg":"HS256"}')}.${base64Url('{"userId":1}')}`;
+    const signature = createHmac("sha256", SECRET)
+      .update(input)
+      .digest("base64url");
+
+    assert.deepStrictEqual(await handler.verify(`${input}.${signature}`), {
+      userId: 1,
+    });
+  });
+
+  it("applies a maxAge of 0, NaN or an empty string as a limit", async () => {
+    const token = await handler.sign({
+      iat: Math.floor(Date.now() / 1000) - 60,
+    });
+
+    for (const maxAge of [0, Number.NaN, ""]) {
+      const configured = new JWTHandler({
+        secret: SECRET,
+        verifyOptions: { maxAge },
+      });
+
+      await assert.rejects(
+        handler.verify(token, { maxAge }),
+        assertForbidden(),
+      );
+      await assert.rejects(configured.verify(token), assertForbidden());
+    }
   });
 
   it("resolves a string payload as the string", async () => {

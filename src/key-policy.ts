@@ -10,13 +10,16 @@ const HmacAlgorithms: ReadonlySet<unknown> = new Set(Object.keys(HmacKeyBytes));
 const DefaultHmacAlgorithm: HmacAlgorithm = "HS256";
 
 /**
- * The secrets the README, `ajs project modules add` and the playground
- * publish, which anyone can sign with.
+ * The secret `ajs project modules add` wrote into projects from the module's
+ * `defaultConfig`. Anyone can sign with it, so it counts as not set.
  */
+export const PublishedDefaultSecret = "your-secret-key";
+
+/** The secrets the README and the playground publish, or published. */
 const PlaceholderSecrets: ReadonlySet<string> = new Set([
   "change-me",
   "dev",
-  "your-secret-key",
+  PublishedDefaultSecret,
 ]);
 
 /**
@@ -111,15 +114,20 @@ export function findUnsafeKey(
   return undefined;
 }
 
-/** The unsafe key of a config that sets neither a secret nor a key pair. */
+/** The unsafe key of a config that sets neither a usable secret nor a key pair. */
 export function missingSecret(
+  secret: string | undefined,
   signOptions: SignOptions,
   verifyOptions: VerifyOptions,
 ): UnsafeKey {
   const algorithm = strongestHmacAlgorithm(signOptions, verifyOptions);
   return {
     setting: "secret",
-    problem: "is empty or not set, and signKey and verifyKey are not both set",
+    problem: `${
+      secret === PublishedDefaultSecret
+        ? "is a placeholder value from the examples"
+        : "is empty or not set"
+    }, and signKey and verifyKey are not both set`,
     algorithm,
     minimumBytes: HmacKeyBytes[algorithm],
   };
