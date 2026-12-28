@@ -9,14 +9,14 @@ importers:
   .:
     dependencies:
       '@antelopejs/interface-api':
-        specifier: ~0.4.0
-        version: 0.4.2(@antelopejs/interface-core@0.5.6)
+        specifier: ~0.5.0
+        version: 0.5.0(@antelopejs/interface-core@0.5.7)
       '@antelopejs/interface-auth':
-        specifier: ~0.3.0
-        version: 0.3.0(@antelopejs/interface-api@0.4.2(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6)
+        specifier: ~0.4.0
+        version: 0.4.0(@antelopejs/interface-api@0.5.0(@antelopejs/interface-core@0.5.7))(@antelopejs/interface-core@0.5.7)
       '@antelopejs/interface-core':
         specifier: ~0.5.1
-        version: 0.5.6
+        version: 0.5.7
       chai:
         specifier: ^4.5.0
         version: 4.5.0
@@ -26,7 +26,7 @@ importers:
     devDependencies:
       '@antelopejs/core':
         specifier: ~1.27.0
-        version: 1.27.1(mocha@12.0.3)
+        version: 1.27.2(mocha@12.0.3)
       '@antelopejs/tooling-configs':
         specifier: ~0.13.0
         version: 0.13.0(eslint-plugin-perfectionist@5.11.0(eslint@10.10.0(jiti@2.7.0))(typescript@5.9.3))(knip@6.34.0)(oxfmt@0.84.0)(oxlint@1.99.0(oxlint-tsgolint@7.0.2008))
@@ -79,14 +79,14 @@ importers:
   playground:
     dependencies:
       '@antelopejs/interface-api':
-        specifier: ~0.4.0
-        version: 0.4.2(@antelopejs/interface-core@0.5.6)
+        specifier: ~0.5.0
+        version: 0.5.0(@antelopejs/interface-core@0.5.7)
       '@antelopejs/interface-auth':
-        specifier: ~0.3.0
-        version: 0.3.0(@antelopejs/interface-api@0.4.2(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6)
+        specifier: ~0.4.0
+        version: 0.4.0(@antelopejs/interface-api@0.5.0(@antelopejs/interface-core@0.5.7))(@antelopejs/interface-core@0.5.7)
       '@antelopejs/interface-core':
         specifier: ~0.5.1
-        version: 0.5.6
+        version: 0.5.7
     devDependencies:
       '@types/node':
         specifier: ^20.5.7
@@ -100,8 +100,8 @@ importers:
 
 packages:
 
-  '@antelopejs/core@1.27.1':
-    resolution: {integrity: sha512-GlpgXhcWE9LWaSZ5y93DQ/qnY3kse83CpfSo7fU51PUOxQVJMQ8Wn/6Qykl/rPanvHO5svwzdx3Jf0PpXd+seA==}
+  '@antelopejs/core@1.27.2':
+    resolution: {integrity: sha512-dYQVWuZLlcHekRMwIuGBZwGwvawxG9VKe9c5/R40xwPjR3BQtPbzUMj9n+wKKRxqUKltMCRDGOMQ2gFdDptuHw==}
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
@@ -110,20 +110,21 @@ packages:
       mocha:
         optional: true
 
-  '@antelopejs/interface-api@0.4.2':
-    resolution: {integrity: sha512-OkMPpBeGblOM/CP3W47fkHUQinBpotwDmFkbG8zT10PuhfFbBbzyuSUQgxp8418UQMYHHzyAlHQ76yfVSlNCnw==}
+  '@antelopejs/interface-api@0.5.0':
+    resolution: {integrity: sha512-0scKCZUS0WdfLOlmkltL5fE9SFP6yi96dZFHEs8RC/KxHQVIGdCwMQh0IVTyoWL9FpZHmXEpuYtQ+hnHRztD5g==}
     engines: {node: '>=24'}
     peerDependencies:
       '@antelopejs/interface-core': ~0.5.1
 
-  '@antelopejs/interface-auth@0.3.0':
-    resolution: {integrity: sha512-69Tl/CGTOsZW4YAgxGsyG1iSHqVk7UAXUrnION1FZLHf+CrXjqD9oBHwXyaYsQ/ccJ2MMtcrSP4H70+GPHOPDw==}
+  '@antelopejs/interface-auth@0.4.0':
+    resolution: {integrity: sha512-0drcDA7HIRXOoHE4UtXAfoubDfuoSKM1Mu1Z7PQ8zrkgGUfxLPM4BVP0Sto+c47ECvWNMVub0XIxwzRVe5YI8Q==}
+    engines: {node: '>=24'}
     peerDependencies:
-      '@antelopejs/interface-api': ~0.4.0
+      '@antelopejs/interface-api': ~0.5.0
       '@antelopejs/interface-core': ~0.5.0
 
-  '@antelopejs/interface-core@0.5.6':
-    resolution: {integrity: sha512-8AENwEI6bNuakjwOBZ/kPtE5DV5moPs7LXiencNY/UKnhi0ZPWQIlSUHfc4phNVHIA+4uH5R1FVPIcS7uf0rJg==}
+  '@antelopejs/interface-core@0.5.7':
+    resolution: {integrity: sha512-XToS1Q8kbtX/c9REh9ggL6XLeZtDkkVerIddE7jkKU5KOnLuyHtDeC3nECeiRf5qjgqlR6kfbbVqsC4hWeGH6A==}
     engines: {node: '>=24'}
 
   '@antelopejs/tooling-configs@0.13.0':
@@ -2509,9 +2510,9 @@ packages:
 
 snapshots:
 
-  '@antelopejs/core@1.27.1(mocha@12.0.3)':
+  '@antelopejs/core@1.27.2(mocha@12.0.3)':
     dependencies:
-      '@antelopejs/interface-core': 0.5.6
+      '@antelopejs/interface-core': 0.5.7
       '@clack/prompts': 1.9.0
       '@types/proper-lockfile': 4.1.4
       commander: 13.1.0
@@ -2527,16 +2528,16 @@ snapshots:
     optionalDependencies:
       mocha: 12.0.3
 
-  '@antelopejs/interface-api@0.4.2(@antelopejs/interface-core@0.5.6)':
+  '@antelopejs/interface-api@0.5.0(@antelopejs/interface-core@0.5.7)':
     dependencies:
-      '@antelopejs/interface-core': 0.5.6
+      '@antelopejs/interface-core': 0.5.7
 
-  '@antelopejs/interface-auth@0.3.0(@antelopejs/interface-api@0.4.2(@antelopejs/interface-core@0.5.6))(@antelopejs/interface-core@0.5.6)':
+  '@antelopejs/interface-auth@0.4.0(@antelopejs/interface-api@0.5.0(@antelopejs/interface-core@0.5.7))(@antelopejs/interface-core@0.5.7)':
     dependencies:
-      '@antelopejs/interface-api': 0.4.2(@antelopejs/interface-core@0.5.6)
-      '@antelopejs/interface-core': 0.5.6
+      '@antelopejs/interface-api': 0.5.0(@antelopejs/interface-core@0.5.7)
+      '@antelopejs/interface-core': 0.5.7
 
-  '@antelopejs/interface-core@0.5.6':
+  '@antelopejs/interface-core@0.5.7':
     dependencies:
       reflect-metadata: 0.2.2
 

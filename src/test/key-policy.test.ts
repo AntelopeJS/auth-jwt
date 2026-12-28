@@ -1,6 +1,11 @@
 import assert from "node:assert";
-import { generateKeyPairSync, randomBytes } from "node:crypto";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import {
+  createHmac,
+  generateKeyPairSync,
+  type KeyObject,
+  randomBytes,
+} from "node:crypto";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -249,6 +254,134 @@ describe("createJWTHandler with key files in production", () => {
 
     assert.ok(message.includes("`verifyKey` file holds no PEM or DER key"));
     assert.ok(message.includes("a PEM block that is not a valid key"));
+  });
+});
+
+describe("createJWTHandler with key files of a key pair", () => {
+  let folder: string;
+  let signKey: string;
+  const pair = generateKeyPairSync("rsa", { modulusLength: 2048 });
+
+  before(async () => {
+    folder = await mkdtemp(path.join(tmpdir(), "auth-jwt-pair-"));
+    signKey = path.join(folder, "private.pem");
+    await writeFile(
+      signKey,
+      pair.privateKey.export({ type: "pkcs8", format: "pem" }),
+    );
+  });
+
+  after(async () => {
+    await rm(folder, { recursive: true, force: true });
+  });
+
+  const unreadPublicKeys: [string, (key: KeyObject) => string][] = [
+    [
+      "an SSH one-line public key",
+      (key) =>
+        `ssh-rsa ${key.export({ type: "spki", format: "der" }).toString("base64")} user@host\n`,
+    ],
+    [
+      "a JWK public key",
+      (key) => JSON.stringify(key.export({ format: "jwk" })),
+    ],
+  ];
+
+  for (const [name, encode] of unreadPublicKeys) {
+    for (const production of [true, false]) {
+      it(`refuses ${name} as verify key, production: ${production}`, async () => {
+        const file = path.join(folder, "unread.pub");
+        await writeFile(file, encode(pair.publicKey));
+
+        await assert.rejects(
+          createJWTHandler({ signKey, verifyKey: file }, options(production)),
+          /holds no PEM or DER public key/,
+        );
+      });
+    }
+  }
+
+  const derPairs = [
+    {
+      algorithm: "RS256",
+      privateType: "pkcs8",
+      publicType: "spki",
+      keys: pair,
+    },
+    {
+      algorithm: "RS256",
+      privateType: "pkcs1",
+      publicType: "pkcs1",
+      keys: pair,
+    },
+    {
+      algorithm: "ES256",
+      privateType: "sec1",
+      publicType: "spki",
+      keys: generateKeyPairSync("ec", { namedCurve: "prime256v1" }),
+    },
+  ] as const;
+
+  for (const { algorithm, privateType, publicType, keys } of derPairs) {
+    it(`reads a DER ${privateType} and ${publicType} pair as ${algorithm} keys`, async () => {
+      const privateFile = path.join(folder, "private.der");
+      const publicFile = path.join(folder, "public.der");
+      const publicDer = keys.publicKey.export({
+        type: publicType,
+        format: "der",
+      });
+      await writeFile(
+        privateFile,
+        keys.privateKey.export({ type: privateType, format: "der" }),
+      );
+      await writeFile(publicFile, publicDer);
+      const handler = await createJWTHandler(
+        {
+          signKey: privateFile,
+          verifyKey: publicFile,
+          signOptions: { algorithm },
+        },
+        options(true),
+      );
+      const signed = await handler.sign({ userId: 1 }, { noTimestamp: true });
+      const input = ['{"alg":"HS256"}', '{"admin":true}']
+        .map((part) => Buffer.from(part).toString("base64url"))
+        .join(".");
+      const forged = `${input}.${createHmac("sha256", publicDer).update(input).digest("base64url")}`;
+
+      assert.deepStrictEqual(await handler.verify(signed), { userId: 1 });
+      await assert.rejects(handler.verify(forged));
+    });
+  }
+});
+
+describe("createJWTHandler with the published default secret", () => {
+  const published = "your-secret-key";
+
+  it("refuses it in development too", async () => {
+    await assert.rejects(
+      createJWTHandler({ secret: published }, options(false)),
+      /`your-secret-key` is published, so it counts as no secret/,
+    );
+  });
+
+  it("uses the key pair set beside it", async () => {
+    await assert.rejects(
+      createJWTHandler(
+        { secret: published, signKey: "no-sign", verifyKey: "no-verify" },
+        options(false),
+      ),
+      { code: "ENOENT" },
+    );
+  });
+
+  it("is not written into a new project by the manifest", async () => {
+    const manifest = await readFile(
+      path.join(__dirname, "../../package.json"),
+      "utf8",
+    );
+
+    assert.doesNotMatch(manifest, /"secret"/);
   });
 });
 

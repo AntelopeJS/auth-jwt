@@ -25,6 +25,7 @@ import {
   findUnsafeKey,
   type HeldKey,
   missingSecret,
+  PublishedDefaultSecret,
   type UnsafeKey,
 } from "./key-policy";
 
@@ -34,6 +35,10 @@ const UnauthorizedMessage = "Unauthorized";
 const ForbiddenMessagePrefix = "Forbidden";
 const JWTSignFailureMessage = "Unable to sign JWT";
 const EmptyPayloadMessage = `${JWTSignFailureMessage}: the payload is empty`;
+const UnreadableVerifyKeyMessage =
+  "auth-jwt refuses to start: its `signKey` file holds a private key, but its `verifyKey` file holds no PEM or DER public key. Point `verifyKey` at the matching public key.";
+const PublishedDefaultMessage = `Invalid JWT config: \`${PublishedDefaultSecret}\` is published, so it counts as no secret. Set \`secret\` to a value of your own.`;
+const TextHasNoClaimsMessage = `${ForbiddenMessagePrefix} (a text payload holds no claims)`;
 const NotJsonObjectMessage = `${ForbiddenMessagePrefix} (the payload is not a JSON object)`;
 
 export interface JWTHandlerConfig {
@@ -75,6 +80,47 @@ function isJsonObject(value: unknown): value is JsonObject {
  */
 function isAuthClaims(payload: unknown): payload is AuthClaims {
   return typeof payload === "string" || isJsonObject(payload);
+}
+
+/** The `cty` header of a token that signs text, which holds no claims. */
+const TextContentType = "text/plain";
+
+/**
+ * jsonwebtoken parses a signed text that looks like JSON into claims. The
+ * header marks text, so that `verify` returns it as it was signed.
+ */
+function markText(data: AuthPayload, options: SignOptions): SignOptions {
+  if (!Buffer.isBuffer(data) && Object(data) === data) {
+    return options;
+  }
+  return {
+    ...options,
+    header: {
+      alg: options.algorithm ?? "HS256",
+      ...options.header,
+      cty: TextContentType,
+    },
+  };
+}
+
+function isMarkedText(token: string): boolean {
+  try {
+    return decode(token, { complete: true })?.header.cty === TextContentType;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether verification reads a claim, which a text does not have. */
+function needsClaims(options: VerifyOptions): boolean {
+  return [
+    options.audience,
+    options.issuer,
+    options.subject,
+    options.jwtid,
+    options.nonce,
+    options.maxAge,
+  ].some((value) => value !== undefined);
 }
 
 /**
@@ -125,7 +171,9 @@ function isNonEmptyString(value: unknown): value is string {
 function hasSecret(
   config: JWTHandlerConfig,
 ): config is JWTHandlerConfig & { secret: string } {
-  return isNonEmptyString(config.secret);
+  return (
+    isNonEmptyString(config.secret) && config.secret !== PublishedDefaultSecret
+  );
 }
 
 function hasSignAndVerifyKeys(
@@ -141,7 +189,11 @@ function resolveJWTHandlerConfig(
   const usesSignAndVerifyKeys = hasSignAndVerifyKeys(config);
 
   if (!usesSecret && !usesSignAndVerifyKeys) {
-    throw new Error("Invalid JWT config");
+    throw new Error(
+      config.secret === PublishedDefaultSecret
+        ? PublishedDefaultMessage
+        : "Invalid JWT config",
+    );
   }
 
   if (usesSecret) {
@@ -174,36 +226,67 @@ function mergeSignOptions(
   return { ...baseOptions, ...overrideOptions };
 }
 
+/**
+ * jsonwebtoken skips a `maxAge` of 0, NaN or "", which would lift the limit. 0
+ * is passed as a timespan it applies, and the others as one it refuses.
+ */
+function enforceMaxAge(options: VerifyOptions): VerifyOptions {
+  if (options.maxAge === 0) {
+    return { ...options, maxAge: "0s" };
+  }
+  if (options.maxAge === "" || Number.isNaN(options.maxAge)) {
+    return { ...options, maxAge: "NaN" };
+  }
+  return options;
+}
+
+/** An option passed as `undefined` keeps the configured value. */
 function mergeVerifyOptions(
   baseOptions: VerifyOptions,
   overrideOptions?: VerifyOptions,
 ): VerifyOptions {
-  if (!overrideOptions) {
-    return baseOptions;
-  }
+  const setOptions = Object.entries(overrideOptions ?? {}).filter(
+    ([, value]) => value !== undefined,
+  );
+  return enforceMaxAge({ ...baseOptions, ...Object.fromEntries(setOptions) });
+}
 
-  return { ...baseOptions, ...overrideOptions };
+function firstKey(readers: (() => KeyObject)[]): KeyObject | undefined {
+  for (const read of readers) {
+    try {
+      return read();
+    } catch {}
+  }
+  return undefined;
 }
 
 /**
- * jsonwebtoken resolves string or Buffer key material the same way on every
- * call: it tries an asymmetric key, then falls back to a secret. Resolving it
- * once here spares each sign and verify the failed parse.
+ * PEM or DER key material as a key, anything else as an HMAC secret. Only a key
+ * file, read as a `Buffer`, can hold DER. The key is resolved once, which spares
+ * each sign and verify the failed parses.
  */
 function signingKey(material: string | Buffer): KeyObject {
-  try {
-    return createPrivateKey(material);
-  } catch {
-    return createSecretKey(Buffer.from(material));
+  const readers = [() => createPrivateKey(material)];
+  if (Buffer.isBuffer(material)) {
+    for (const type of ["pkcs8", "pkcs1", "sec1"] as const) {
+      readers.push(() =>
+        createPrivateKey({ key: material, format: "der", type }),
+      );
+    }
   }
+  return firstKey(readers) ?? createSecretKey(Buffer.from(material));
 }
 
 function verificationKey(material: string | Buffer): KeyObject {
-  try {
-    return createPublicKey(material);
-  } catch {
-    return createSecretKey(Buffer.from(material));
+  const readers = [() => createPublicKey(material)];
+  if (Buffer.isBuffer(material)) {
+    for (const type of ["spki", "pkcs1"] as const) {
+      readers.push(() =>
+        createPublicKey({ key: material, format: "der", type }),
+      );
+    }
   }
+  return firstKey(readers) ?? createSecretKey(Buffer.from(material));
 }
 
 export class JWTHandler {
@@ -236,6 +319,17 @@ export class JWTHandler {
     return findUnsafeKey(keys, this.signOptions, this.verifyOptions);
   }
 
+  /**
+   * Refuses a private `signKey` with a `verifyKey` that is not a public key.
+   * The verify file would be an HMAC secret, and its content is meant to be
+   * public.
+   */
+  assertKeyPair(): void {
+    if (this.signKey.type === "private" && this.verifyKey.type !== "public") {
+      throw new Error(UnreadableVerifyKeyMessage);
+    }
+  }
+
   async loadKeys(): Promise<void> {
     if (!this.keyFiles) {
       return;
@@ -265,11 +359,21 @@ export class JWTHandler {
       );
     }
 
+    const merged = mergeVerifyOptions(this.verifyOptions, options);
+    const isText = isMarkedText(data);
+    if (isText && needsClaims(merged)) {
+      return Promise.reject(
+        new HTTPResult(ForbiddenStatusCode, TextHasNoClaimsMessage),
+      );
+    }
+
     return new Promise((resolve, reject) => {
       verify(
         data,
         this.verifyKey,
-        mergeVerifyOptions(this.verifyOptions, options),
+        isText
+          ? { ...merged, ignoreExpiration: true, ignoreNotBefore: true }
+          : merged,
         (error, payload) => {
           if (error) {
             reject(
@@ -278,6 +382,12 @@ export class JWTHandler {
                 `${ForbiddenMessagePrefix} (${error.message})`,
               ),
             );
+            return;
+          }
+
+          if (isText) {
+            const signed = data.split(".")[1] ?? "";
+            resolve(Buffer.from(signed, "base64url").toString("utf8"));
             return;
           }
 
@@ -301,7 +411,7 @@ export class JWTHandler {
       sign(
         withoutUnsetClaims(data),
         this.signKey,
-        mergeSignOptions(this.signOptions, options),
+        markText(data, mergeSignOptions(this.signOptions, options)),
         (error, token) => {
           if (error || !token) {
             reject(error ?? new Error(JWTSignFailureMessage));
@@ -328,7 +438,8 @@ export interface KeyPolicyOptions {
  * empty or missing secret, a published placeholder such as `"dev"`, and an
  * HMAC key shorter than RFC 7518 §3.2 requires; in development it warns.
  *
- * @throws When the config has no key material, or in production when a key is unsafe
+ * @throws When the config has no key material, when a private sign key comes
+ * with no public verify key, or in production when a key is unsafe
  */
 export async function createJWTHandler(
   config: JWTHandlerConfig,
@@ -341,7 +452,11 @@ export async function createJWTHandler(
   ) {
     throw new Error(
       productionRefusal(
-        missingSecret(config.signOptions ?? {}, config.verifyOptions ?? {}),
+        missingSecret(
+          config.secret,
+          config.signOptions ?? {},
+          config.verifyOptions ?? {},
+        ),
       ),
     );
   }
@@ -349,15 +464,15 @@ export async function createJWTHandler(
   const handler = new JWTHandler(config);
   await handler.loadKeys();
   const unsafe = handler.unsafeKey();
-  if (!unsafe) {
-    return handler;
+  if (unsafe) {
+    if (options.production) {
+      throw new Error(productionRefusal(unsafe));
+    }
+    options.warn(
+      `auth-jwt would refuse to start in production: ${describeUnsafeKey(unsafe)}`,
+    );
   }
-  if (options.production) {
-    throw new Error(productionRefusal(unsafe));
-  }
-  options.warn(
-    `auth-jwt would refuse to start in production: ${describeUnsafeKey(unsafe)}`,
-  );
+  handler.assertKeyPair();
   return handler;
 }
 
