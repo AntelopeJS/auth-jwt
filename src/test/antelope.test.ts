@@ -2,7 +2,6 @@ import { defineConfig } from "@antelopejs/interface-core/config";
 
 export default defineConfig({
   name: "auth-jwt-test",
-  cacheFolder: ".antelope/cache",
   modules: {
     local: {
       source: { type: "local", path: "." },

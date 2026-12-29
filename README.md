@@ -12,8 +12,6 @@
 
 </div>
 
-The AntelopeJS authentication module. It implements `@antelopejs/interface-auth` and signs and verifies its tokens as JSON Web Tokens with [`jsonwebtoken`](https://github.com/auth0/node-jsonwebtoken).
-
 ## Interfaces
 
 | Interface                                                                    | Documentation                                                    |
@@ -50,7 +48,6 @@ export default defineConfig({
       config: {
         secret: "change-me",
         signOptions: { expiresIn: "1h" },
-        verifyOptions: { ignoreExpiration: false },
       },
     },
   },
@@ -105,10 +102,6 @@ Generate a secret with `openssl rand -base64 48` and pass it through `JWT_SECRET
 ### Upgrading from the `your-secret-key` default
 
 Breaking: a project whose `secret` is `your-secret-key` no longer starts in development either, and the module refuses the tokens signed with it. Set a secret of your own. Anyone could sign those tokens, so treat them as untrusted.
-
-### Upgrading to 1.2.0
-
-Breaking: outside `ajs project dev`, the module refuses to start with an empty, placeholder or short HMAC secret, or an empty or unparseable key file. Before you upgrade, set a strong secret, at least 32 bytes for HS256, 48 for HS384 and 64 for HS512, or point `signKey` and `verifyKey` at valid PEM or DER key files.
 
 ### Payloads that refuse `expiresIn`
 
@@ -165,7 +158,6 @@ A signed string or `Buffer` verifies as that text, even when it looks like JSON.
 
 ## Documentation
 
-- [Auth](https://interfaces.antelopejs.com/docs/auth/introduction) documents the `@antelopejs/interface-auth` contract that this module implements.
 - [Configuration](https://framework.antelopejs.com/docs/concepts/configuration) documents module sources, `config` blocks, and config variables in `antelope.config.ts`.
 
 ## Compatibility
@@ -193,7 +185,7 @@ pnpm knip
 pnpm test           # build, then ajs module test
 ```
 
-Read the [contribution guidelines](CONTRIBUTING.md) before opening a pull request.
+Read the [contribution guidelines](https://github.com/AntelopeJS/.github/blob/main/CONTRIBUTING.md) before opening a pull request.
 
 ## Part of AntelopeJS
 

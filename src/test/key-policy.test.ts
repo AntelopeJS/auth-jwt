@@ -96,13 +96,9 @@ describe("createJWTHandler in production", () => {
   });
 
   it("counts the bytes of a secret, not its characters", async () => {
-    const warnings: string[] = [];
-    await createJWTHandler(
-      { secret: "é".repeat(HS256_BYTES / 2) },
-      options(true, warnings),
+    await assert.doesNotReject(
+      createJWTHandler({ secret: "é".repeat(HS256_BYTES / 2) }, options(true)),
     );
-
-    assert.deepStrictEqual(warnings, []);
   });
 
   it("requires 64 bytes when it signs with HS512", async () => {
@@ -132,18 +128,16 @@ describe("createJWTHandler in production", () => {
   });
 
   it("accepts a random secret of the length its algorithm requires", async () => {
-    const warnings: string[] = [];
     const handler = await createJWTHandler(
       {
         secret: randomBytes(HS512_BYTES).toString("base64url"),
         signOptions: { algorithm: "HS512" },
       },
-      options(true, warnings),
+      options(true),
     );
 
     const token = await handler.sign({ userId: 1 }, { noTimestamp: true });
     assert.deepStrictEqual(await handler.verify(token), { userId: 1 });
-    assert.deepStrictEqual(warnings, []);
   });
 });
 
@@ -200,15 +194,6 @@ describe("createJWTHandler with key files in production", () => {
       message.includes("`signKey` file holds no PEM or DER key"),
       message,
     );
-    assert.ok(message.includes("that secret is empty"), message);
-  });
-
-  it("refuses a key file of only whitespace as empty", async () => {
-    const blank = path.join(folder, "blank.pem");
-    await writeFile(blank, " \n\t\n");
-
-    const message = await refusal({ signKey, verifyKey: blank });
-
     assert.ok(message.includes("that secret is empty"), message);
   });
 

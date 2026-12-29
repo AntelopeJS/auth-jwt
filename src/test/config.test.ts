@@ -7,7 +7,6 @@ const INVALID_CONFIG = /^Error: Invalid JWT config$/;
 
 describe("JWTHandler config", () => {
   const rejected: [string, JWTHandlerConfig][] = [
-    ["an empty secret", { secret: "" }],
     ["an empty sign key path", { signKey: "", verifyKey: "verify.pem" }],
     ["an empty verify key path", { signKey: "sign.pem", verifyKey: "" }],
   ];

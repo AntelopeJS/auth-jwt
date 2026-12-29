@@ -10,20 +10,14 @@ import type {
 
 import { getJWTHandler } from "../../index";
 
-function createJWTSignOptions(
-  options?: SignOptions,
-): JWTSignOptions | undefined {
-  if (!options) {
-    return undefined;
-  }
-
+function createJWTSignOptions(options?: SignOptions): JWTSignOptions {
   const jwtSignOptions: JWTSignOptions = {};
 
-  if (options.expiresIn !== undefined) {
+  if (options?.expiresIn !== undefined) {
     jwtSignOptions.expiresIn = options.expiresIn;
   }
 
-  if (options.notBefore !== undefined) {
+  if (options?.notBefore !== undefined) {
     jwtSignOptions.notBefore = options.notBefore;
   }
 

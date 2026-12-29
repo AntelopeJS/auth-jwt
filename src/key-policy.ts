@@ -28,7 +28,6 @@ const PlaceholderSecrets: ReadonlySet<string> = new Set([
  */
 const PemArmor = "-----begin";
 
-/** The config setting a key comes from. */
 type KeySetting = "secret" | "signKey" | "verifyKey";
 
 /** A key the module would sign or verify with that anyone could forge with. */
@@ -39,7 +38,6 @@ export interface UnsafeKey {
   minimumBytes: number;
 }
 
-/** A key the module holds, with the setting it comes from. */
 export interface HeldKey {
   setting: KeySetting;
   key: KeyObject;
@@ -133,10 +131,7 @@ export function missingSecret(
   };
 }
 
-/**
- * What is wrong with the key and how to fix it, without its value. The
- * production refusal and the development warning both use it.
- */
+/** What is wrong with the key and how to fix it, without its value. */
 export function describeUnsafeKey(unsafe: UnsafeKey): string {
   const { setting, problem, algorithm, minimumBytes } = unsafe;
   const subject =
