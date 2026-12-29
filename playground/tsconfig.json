@@ -8,16 +8,12 @@
     "outDir": "dist",
     "rootDir": "src",
     "strict": true,
-    "noImplicitAny": true,
     "esModuleInterop": true,
-    "resolveJsonModule": true,
     "removeComments": true,
-    "preserveConstEnums": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "declaration": true,
-    "sourceMap": true,
-    "useDefineForClassFields": true
+    "sourceMap": true
   },
   "include": ["src/**/*.ts"],
   "references": [{ "path": "./tsconfig.config.json" }]

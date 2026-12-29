@@ -10,7 +10,6 @@ import type {
   AuthClaims,
   AuthPayload,
   JsonObject,
-  JsonValue,
 } from "@antelopejs/interface-auth";
 import {
   decode,
@@ -33,8 +32,7 @@ const ForbiddenStatusCode = 403;
 const UnauthorizedStatusCode = 401;
 const UnauthorizedMessage = "Unauthorized";
 const ForbiddenMessagePrefix = "Forbidden";
-const JWTSignFailureMessage = "Unable to sign JWT";
-const EmptyPayloadMessage = `${JWTSignFailureMessage}: the payload is empty`;
+const EmptyPayloadMessage = "Unable to sign JWT: the payload is empty";
 const UnreadableVerifyKeyMessage =
   "auth-jwt refuses to start: its `signKey` file holds a private key, but its `verifyKey` file holds no PEM or DER public key. Point `verifyKey` at the matching public key.";
 const PublishedDefaultMessage = `Invalid JWT config: \`${PublishedDefaultSecret}\` is published, so it counts as no secret. Set \`secret\` to a value of your own.`;
@@ -49,37 +47,16 @@ export interface JWTHandlerConfig {
   verifyOptions?: VerifyOptions;
 }
 
-function isJsonValue(value: unknown): value is JsonValue {
-  if (
-    value === null ||
-    typeof value === "string" ||
-    typeof value === "number" ||
-    typeof value === "boolean"
-  ) {
-    return true;
-  }
-  if (Array.isArray(value)) {
-    return value.every(isJsonValue);
-  }
-  return isJsonObject(value);
-}
-
-function isJsonObject(value: unknown): value is JsonObject {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.values(value).every(isJsonValue)
-  );
-}
-
 /**
  * What jsonwebtoken decodes from a token is the signed string, or the parsed
  * claims set. RFC 7519 defines the claims set as a JSON object, so a payload
  * that parses to an array or a scalar is refused.
  */
 function isAuthClaims(payload: unknown): payload is AuthClaims {
-  return typeof payload === "string" || isJsonObject(payload);
+  return (
+    typeof payload === "string" ||
+    (typeof payload === "object" && payload !== null && !Array.isArray(payload))
+  );
 }
 
 /** The `cty` header of a token that signs text, which holds no claims. */
@@ -176,27 +153,10 @@ function hasSecret(
   );
 }
 
-function hasSignAndVerifyKeys(
-  config: JWTHandlerConfig,
-): config is JWTHandlerConfig & { signKey: string; verifyKey: string } {
-  return isNonEmptyString(config.signKey) && isNonEmptyString(config.verifyKey);
-}
-
 function resolveJWTHandlerConfig(
   config: JWTHandlerConfig,
 ): ResolvedJWTHandlerConfig {
-  const usesSecret = hasSecret(config);
-  const usesSignAndVerifyKeys = hasSignAndVerifyKeys(config);
-
-  if (!usesSecret && !usesSignAndVerifyKeys) {
-    throw new Error(
-      config.secret === PublishedDefaultSecret
-        ? PublishedDefaultMessage
-        : "Invalid JWT config",
-    );
-  }
-
-  if (usesSecret) {
+  if (hasSecret(config)) {
     return {
       loadFromDisk: false,
       signKey: config.secret,
@@ -206,24 +166,21 @@ function resolveJWTHandlerConfig(
     };
   }
 
-  return {
-    loadFromDisk: true,
-    signKey: config.signKey,
-    verifyKey: config.verifyKey,
-    signOptions: config.signOptions ?? {},
-    verifyOptions: config.verifyOptions ?? {},
-  };
-}
-
-function mergeSignOptions(
-  baseOptions: SignOptions,
-  overrideOptions?: SignOptions,
-): SignOptions {
-  if (!overrideOptions) {
-    return baseOptions;
+  if (isNonEmptyString(config.signKey) && isNonEmptyString(config.verifyKey)) {
+    return {
+      loadFromDisk: true,
+      signKey: config.signKey,
+      verifyKey: config.verifyKey,
+      signOptions: config.signOptions ?? {},
+      verifyOptions: config.verifyOptions ?? {},
+    };
   }
 
-  return { ...baseOptions, ...overrideOptions };
+  throw new Error(
+    config.secret === PublishedDefaultSecret
+      ? PublishedDefaultMessage
+      : "Invalid JWT config",
+  );
 }
 
 /**
@@ -343,93 +300,68 @@ export class JWTHandler {
     this.verifyKey = verificationKey(loadedVerifyKey);
   }
 
-  verify(
+  async verify(
     data: string | undefined,
     options?: VerifyOptions,
   ): Promise<AuthClaims> {
     if (!data) {
-      return Promise.reject(
-        new HTTPResult(UnauthorizedStatusCode, UnauthorizedMessage),
-      );
+      throw new HTTPResult(UnauthorizedStatusCode, UnauthorizedMessage);
     }
 
     if (hasNullPayload(data)) {
-      return Promise.reject(
-        new HTTPResult(ForbiddenStatusCode, NotJsonObjectMessage),
-      );
+      throw new HTTPResult(ForbiddenStatusCode, NotJsonObjectMessage);
     }
 
     const merged = mergeVerifyOptions(this.verifyOptions, options);
     const isText = isMarkedText(data);
     if (isText && needsClaims(merged)) {
-      return Promise.reject(
-        new HTTPResult(ForbiddenStatusCode, TextHasNoClaimsMessage),
-      );
+      throw new HTTPResult(ForbiddenStatusCode, TextHasNoClaimsMessage);
     }
 
-    return new Promise((resolve, reject) => {
-      verify(
+    let payload: unknown;
+    try {
+      payload = verify(
         data,
         this.verifyKey,
         isText
           ? { ...merged, ignoreExpiration: true, ignoreNotBefore: true }
           : merged,
-        (error, payload) => {
-          if (error) {
-            reject(
-              new HTTPResult(
-                ForbiddenStatusCode,
-                `${ForbiddenMessagePrefix} (${error.message})`,
-              ),
-            );
-            return;
-          }
-
-          if (isText) {
-            const signed = data.split(".")[1] ?? "";
-            resolve(Buffer.from(signed, "base64url").toString("utf8"));
-            return;
-          }
-
-          if (!isAuthClaims(payload)) {
-            reject(new HTTPResult(ForbiddenStatusCode, NotJsonObjectMessage));
-            return;
-          }
-
-          resolve(payload);
-        },
       );
-    });
-  }
-
-  sign(data: AuthPayload, options?: SignOptions): Promise<string> {
-    if (data === "" || (Buffer.isBuffer(data) && data.length === 0)) {
-      return Promise.reject(new Error(EmptyPayloadMessage));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      throw new HTTPResult(
+        ForbiddenStatusCode,
+        `${ForbiddenMessagePrefix} (${message})`,
+      );
     }
 
-    return new Promise((resolve, reject) => {
-      sign(
-        withoutUnsetClaims(data),
-        this.signKey,
-        markText(data, mergeSignOptions(this.signOptions, options)),
-        (error, token) => {
-          if (error || !token) {
-            reject(error ?? new Error(JWTSignFailureMessage));
-            return;
-          }
+    if (isText) {
+      const signed = data.split(".")[1] ?? "";
+      return Buffer.from(signed, "base64url").toString("utf8");
+    }
 
-          resolve(token);
-        },
-      );
-    });
+    if (!isAuthClaims(payload)) {
+      throw new HTTPResult(ForbiddenStatusCode, NotJsonObjectMessage);
+    }
+
+    return payload;
+  }
+
+  async sign(data: AuthPayload, options?: SignOptions): Promise<string> {
+    if (data === "" || (Buffer.isBuffer(data) && data.length === 0)) {
+      throw new Error(EmptyPayloadMessage);
+    }
+
+    return sign(
+      withoutUnsetClaims(data),
+      this.signKey,
+      markText(data, { ...this.signOptions, ...options }),
+    );
   }
 }
 
-/** How {@link createJWTHandler} treats a key anyone could forge with. */
 export interface KeyPolicyOptions {
-  /** Refuse the key instead of warning about it. */
   production: boolean;
-  /** Receives the development warning. */
   warn: (message: string) => void;
 }
 
@@ -448,7 +380,7 @@ export async function createJWTHandler(
   if (
     options.production &&
     !hasSecret(config) &&
-    !hasSignAndVerifyKeys(config)
+    !(isNonEmptyString(config.signKey) && isNonEmptyString(config.verifyKey))
   ) {
     throw new Error(
       productionRefusal(

@@ -14,7 +14,7 @@ pnpm dev
 
 ## What it checks
 
-When it starts, the `playground` module in `src/index.ts` signs a payload with `SignRaw`, validates the token with `ValidateRaw`, and compares the claims with the payload. It then changes the token and checks that `ValidateRaw` refuses it. It logs each result at debug level.
+When it starts, the `playground` module in `src/index.ts` signs a payload with `SignRaw`, validates the token with `ValidateRaw`, asserts that the claims match the payload and logs the verified token at info level, then asserts that `ValidateRaw` refuses a modified token.
 
 ## Compatibility
 

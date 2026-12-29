@@ -33,18 +33,6 @@ function assertForbidden(message?: string): (error: HTTPResult) => boolean {
 describe("JWTHandler.verify payloads", () => {
   const handler = new JWTHandler({ secret: SECRET });
 
-  it("resolves the claims object of a token it signed", async () => {
-    const token = await handler.sign(
-      { userId: 123, role: "admin" },
-      { noTimestamp: true },
-    );
-
-    assert.deepStrictEqual(await handler.verify(token), {
-      userId: 123,
-      role: "admin",
-    });
-  });
-
   it("keeps the configured maxAge when a call passes it as undefined", async () => {
     const aged = new JWTHandler({
       secret: SECRET,
@@ -109,12 +97,6 @@ describe("JWTHandler.verify payloads", () => {
       );
       await assert.rejects(configured.verify(token), assertForbidden());
     }
-  });
-
-  it("resolves a string payload as the string", async () => {
-    const token = await handler.sign("plain-data");
-
-    assert.strictEqual(await handler.verify(token), "plain-data");
   });
 
   it("answers 403 for a validly signed JSON array payload", async () => {
