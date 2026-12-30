@@ -24,7 +24,7 @@ When it starts, the `playground` module in `src/index.ts` signs a payload with `
 | ---------------------------- | --------- | ----------- |
 | `@antelopejs/interface-api`  | `~0.5.0`  | `0.5.0`     |
 | `@antelopejs/interface-auth` | `~0.4.0`  | `0.4.0`     |
-| `@antelopejs/interface-core` | `~0.5.1`  | `0.5.7`     |
+| `@antelopejs/interface-core` | `~0.5.1`  | `0.5.8`     |
 
 <!-- antelopejs-docs-compat:end -->
 
