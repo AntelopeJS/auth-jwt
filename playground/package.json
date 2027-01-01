@@ -12,7 +12,7 @@
     "@antelopejs/interface-core": "~0.5.1"
   },
   "devDependencies": {
-    "@types/node": "^20.5.7",
+    "@types/node": "^24.19.5",
     "typescript": "^5.8.3"
   },
   "engines": {
